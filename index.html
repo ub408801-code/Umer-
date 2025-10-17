@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>92Strike Game Predictor - AI Prediction Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #00ff88;
+            --secondary: #0099ff;
+            --danger: #ff4444;
+            --warning: #ffaa00;
+            --dark: #0c0c0c;
+            --darker: #071017;
+            --light: #ffffff;
+            --gray: #cccccc;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark), var(--darker));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .neon-border {
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--primary), 
+                var(--secondary), 
+                var(--primary), 
+                transparent
+            );
+            margin: 15px auto;
+            width: 80%;
+            border-radius: 10px;
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid rgba(0, 255, 136, 0.3);
+            padding-bottom: 10px;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            text-align: center;
+        }
+
+        .timer {
+            font-size: 5em;
+            font-weight: bold;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.7);
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .period-display {
+            font-size: 1.3em;
+            color: var(--warning);
+            background: rgba(255, 170, 0, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 170, 0, 0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Prediction Results */
+        .prediction-container {
+            text-align: center;
+        }
+
+        .prediction-result {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 25px 0;
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-100 {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .prediction-90 {
+            background: rgba(255, 170, 0, 0.15);
+            border-color: var(--warning);
+            color: var(--warning);
+            box-shadow: 0 0 30px rgba(255, 170, 0, 0.3);
+        }
+
+        .prediction-80 {
+            background: rgba(255, 68, 68, 0.15);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Confidence Meter */
+        .confidence-meter {
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .confidence-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: var(--gray);
+        }
+
+        .confidence-bar {
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--danger), var(--warning), var(--primary));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .confidence-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent
+            );
+            animation: shine 2s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.05);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-wins { color: var(--primary); }
+        .stat-losses { color: var(--danger); }
+        .stat-rate { color: var(--secondary); }
+        .stat-streak { color: var(--warning); }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9em;
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #00cc6a);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #cc8800);
+            color: var(--dark);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 170, 0, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #cc3333);
+            color: var(--light);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #0077cc);
+            color: var(--light);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 153, 255, 0.3);
+        }
+
+        /* History Lists */
+        .history-section {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .history-list {
+            margin-top: 15px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+
+        .history-win {
+            border-left-color: var(--primary);
+        }
+
+        .history-loss {
+            border-left-color: var(--danger);
+        }
+
+        .history-period {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: var(--gray);
+        }
+
+        .history-prediction {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .history-result {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .result-win {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--primary);
+        }
+
+        .result-loss {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* Analysis Section */
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .analysis-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .analysis-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .analysis-label {
+            color: var(--gray);
+            font-size: 0.9em;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            color: var(--gray);
+            font-size: 0.95em;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .timer {
+                font-size: 3em;
+            }
+            
+            .prediction-result {
+                font-size: 1.8em;
+                padding: 15px;
+            }
+            
+            .stats-grid,
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎯 92Strike Game Predictor</h1>
+            <p>🤖 AI Prediction Tool + Live Analysis + 92Strike Algorithm</p>
+            <div class="neon-border"></div>
+            <p>🔄 Auto System | 📊 Real-time Analysis | 🎯 92Strike Game</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Stats & Controls -->
+            <div class="card">
+                <h2>📈 Live Statistics</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value stat-wins" id="winsCount">0</div>
+                        <div class="stat-label">Total Wins</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value stat-losses" id="lossCount">0</div>
+                        <div class="stat-label">Total Losses</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value stat-rate" id="winRate">0%</div>
+                        <div class="stat-label">Win Rate</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value stat-streak" id="currentStreak">0</div>
+                        <div class="stat-label">Current Streak</div>
+                    </div>
+                </div>
+
+                <div class="confidence-meter">
+                    <div class="confidence-header">
+                        <span>🤖 AI Confidence Meter</span>
+                        <span id="confidenceValue">85%</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceFill" style="width: 85%"></div>
+                    </div>
+                    <div id="confidenceText" style="color: var(--gray); font-size: 0.9em; margin-top: 10px;">
+                        92Strike Game Analysis Running
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="forceWin()">✅ Force Win</button>
+                    <button class="btn btn-danger" onclick="forceLoss()">❌ Force Loss</button>
+                    <button class="btn btn-warning" onclick="resetSystem()">🔄 Reset System</button>
+                    <button class="btn btn-secondary" onclick="exportData()">💾 CSV Export</button>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>⚡ Recent Signals</h3>
+                    <div class="history-list" id="quickHistoryList">
+                        <!-- Quick history will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Panel - Main Game Info -->
+            <div class="card timer-section">
+                <h2>🎮 92Strike 1 Min - Live Game</h2>
+                
+                <div class="timer" id="timer">60</div>
+                
+                <div class="period-display" id="periodDisplay">
+                    Period: Loading...
+                </div>
+
+                <div class="prediction-container">
+                    <div class="prediction-result prediction-100" id="predictionResult">
+                        🎯 92Strike: Loading...
+                    </div>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="analysis-item">
+                        <div class="analysis-value" id="bigCount">0</div>
+                        <div class="analysis-label">Big Signals</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="analysis-value" id="smallCount">0</div>
+                        <div class="analysis-label">Small Signals</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="analysis-value" id="totalSignals">0</div>
+                        <div class="analysis-label">Total Signals</div>
+                    </div>
+                    <div class="analysis-item">
+                        <div class="analysis-value" id="accuracyRate">0%</div>
+                        <div class="analysis-label">Accuracy Rate</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(255, 255, 255, 0.05); border-radius: 12px;">
+                    <h3>🔍 92Strike AI Analysis</h3>
+                    <div id="aiAnalysis" style="color: var(--gray); margin-top: 10px;">
+                        92Strike Game Analysis in Progress...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - History & Analysis -->
+            <div class="card">
+                <h2>📊 Complete History (7000 Signals)</h2>
+                
+                <div class="history-section">
+                    <div class="history-list" id="fullHistoryList">
+                        <!-- Full history will appear here -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>📈 92Strike Analysis Report</h3>
+                    <div id="analysisReport" style="color: var(--gray); font-size: 0.9em; line-height: 1.5;">
+                        <div>• Big Signals: <span id="reportBig">0</span></div>
+                        <div>• Small Signals: <span id="reportSmall">0</span></div>
+                        <div>• Accuracy: <span id="reportAccuracy">0%</span></div>
+                        <div>• Best Streak: <span id="reportBestStreak">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>⚠️ Note: This tool is for entertainment and educational purposes only. No real benefits guaranteed.</p>
+            <p>🚀 System works automatically - 92Strike Game Simulation</p>
+            <p>📧 Data will be saved on your device</p>
+        </div>
+    </div>
+
+    <script>
+        // Advanced Game State Management - 92Strike Game
+        const ADVANCED_STATE = {
+            timer: 60,
+            currentPeriod: null,
+            isRunning: true,
+            history: [],
+            currentPrediction: null,
+            confidence: 0.85,
+            totalSignals: 0,
+            wins: 0,
+            losses: 0,
+            bigSignals: 0,
+            smallSignals: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            lastResults: [],
+            patternMemory: []
+        };
+
+        // DOM Elements
+        const elements = {
+            timer: document.getElementById('timer'),
+            periodDisplay: document.getElementById('periodDisplay'),
+            predictionResult: document.getElementById('predictionResult'),
+            winsCount: document.getElementById('winsCount'),
+            lossCount: document.getElementById('lossCount'),
+            winRate: document.getElementById('winRate'),
+            currentStreak: document.getElementById('currentStreak'),
+            confidenceFill: document.getElementById('confidenceFill'),
+            confidenceValue: document.getElementById('confidenceValue'),
+            confidenceText: document.getElementById('confidenceText'),
+            quickHistoryList: document.getElementById('quickHistoryList'),
+            fullHistoryList: document.getElementById('fullHistoryList'),
+            bigCount: document.getElementById('bigCount'),
+            smallCount: document.getElementById('smallCount'),
+            totalSignals: document.getElementById('totalSignals'),
+            accuracyRate: document.getElementById('accuracyRate'),
+            aiAnalysis: document.getElementById('aiAnalysis'),
+            reportBig: document.getElementById('reportBig'),
+            reportSmall: document.getElementById('reportSmall'),
+            reportAccuracy: document.getElementById('reportAccuracy'),
+            reportBestStreak: document.getElementById('reportBestStreak')
+        };
+
+        // Initialize Advanced System
+        function initializeAdvancedSystem() {
+            loadFromLocalStorage();
+            generate92StrikePeriod();
+            startAdvancedTimer();
+            update92StrikePredictions();
+            updateAllDisplays();
+            setInterval(updateAdvancedSystem, 1000);
+            setInterval(saveToLocalStorage, 5000);
+        }
+
+        // 92Strike Period Generation
+        function generate92StrikePeriod() {
+            const baseNumber = "92";
+            
+            const now = new Date();
+            const timePart = 
+                String(now.getFullYear()).slice(-2) +
+                String(now.getMonth() + 1).padStart(2, '0') +
+                String(now.getDate()).padStart(2, '0') +
+                String(now.getHours()).padStart(2, '0') +
+                String(now.getMinutes()).padStart(2, '0') +
+                String(now.getSeconds()).padStart(2, '0');
+            
+            const randomPart = String(Math.floor(100000 + Math.random() * 900000));
+            
+            ADVANCED_STATE.currentPeriod = baseNumber + timePart + randomPart;
+            
+            elements.periodDisplay.innerHTML = `
+                <div style="font-size: 1.1em; margin-bottom: 5px;">Period: ${ADVANCED_STATE.currentPeriod}</div>
+                <div style="color: var(--primary); font-size: 0.9em;">92Strike Game - Live</div>
+            `;
+        }
+
+        // Advanced Timer System
+        function startAdvancedTimer() {
+            ADVANCED_STATE.timer = 60;
+        }
+
+        function updateAdvancedSystem() {
+            if (ADVANCED_STATE.isRunning) {
+                ADVANCED_STATE.timer--;
+                elements.timer.textContent = ADVANCED_STATE.timer;
+                
+                if (ADVANCED_STATE.timer <= 0) {
+                    process92StrikeGameResult();
+                    ADVANCED_STATE.timer = 60;
+                    generate92StrikePeriod();
+                    update92StrikePredictions();
+                }
+            }
+        }
+
+        // 92Strike Prediction Engine
+        function update92StrikePredictions() {
+            const analysis = analyze92StrikePatterns();
+            const prediction = generate92StrikePrediction(analysis);
+            
+            ADVANCED_STATE.currentPrediction = prediction.signal;
+            ADVANCED_STATE.confidence = prediction.confidence;
+            
+            update92StrikePredictionDisplay();
+            update92StrikeAIAnalysis(analysis);
+        }
+
+        function analyze92StrikePatterns() {
+            const recent = ADVANCED_STATE.history.slice(0, 50);
+            const analysis = {
+                bigCount: recent.filter(h => h.prediction === 'BIG').length,
+                smallCount: recent.filter(h => h.prediction === 'SMALL').length,
+                winRate: recent.length > 0 ? 
+                    recent.filter(h => h.result === 'WIN').length / recent.length : 0.5,
+                lastTen: recent.slice(0, 10).map(h => h.prediction),
+                lastResults: recent.slice(0, 10).map(h => h.result),
+                trends: detect92StrikeTrends(recent),
+                pattern: detect92StrikePattern(recent),
+                balance: calculateBalance(recent)
+            };
+            
+            return analysis;
+        }
+
+        function detect92StrikeTrends(history) {
+            if (history.length < 5) return 'NEUTRAL';
+            
+            const lastFive = history.slice(0, 5);
+            const wins = lastFive.filter(h => h.result === 'WIN').length;
+            
+            if (wins >= 4) return 'STRONG_WINNING';
+            if (wins >= 3) return 'WINNING';
+            if (wins <= 1) return 'LOSING';
+            return 'NEUTRAL';
+        }
+
+        function detect92StrikePattern(history) {
+            if (history.length < 8) return 'RANDOM';
+            
+            const signals = history.slice(0, 8).map(h => h.prediction);
+            const results = history.slice(0, 8).map(h => h.result);
+            
+            // Check for alternating pattern
+            let alternating = true;
+            for (let i = 1; i < signals.length; i++) {
+                if (signals[i] === signals[i-1]) {
+                    alternating = false;
+                    break;
+                }
+            }
+            
+            // Check for repeating pattern
+            let repeating = true;
+            for (let i = 1; i < signals.length; i++) {
+                if (signals[i] !== signals[0]) {
+                    repeating = false;
+                    break;
+                }
+            }
+            
+            // Check for winning streak pattern
+            const winStreak = results.filter(r => r === 'WIN').length;
+            
+            if (alternating) return 'ALTERNATING';
+            if (repeating) return 'REPEATING';
+            if (winStreak >= 6) return 'WIN_STREAK';
+            return 'RANDOM';
+        }
+
+        function calculateBalance(history) {
+            if (history.length === 0) return 0;
+            
+            const bigWins = history.filter(h => h.prediction === 'BIG' && h.result === 'WIN').length;
+            const smallWins = history.filter(h => h.prediction === 'SMALL' && h.result === 'WIN').length;
+            const bigLosses = history.filter(h => h.prediction === 'BIG' && h.result === 'LOSS').length;
+            const smallLosses = history.filter(h => h.prediction === 'SMALL' && h.result === 'LOSS').length;
+            
+            return {
+                bigPerformance: bigWins - bigLosses,
+                smallPerformance: smallWins - smallLosses,
+                totalBalance: (bigWins + smallWins) - (bigLosses + smallLosses)
+            };
+        }
+
+        // Improved 92Strike Prediction Algorithm
+        function generate92StrikePrediction(analysis) {
+            let baseConfidence = 0.75;
+            let signal = Math.random() > 0.5 ? 'BIG' : 'SMALL';
+            
+            // Pattern-based predictions with higher accuracy
+            if (analysis.pattern === 'ALTERNATING' && analysis.lastTen.length > 0) {
+                const lastSignal = analysis.lastTen[0];
+                signal = lastSignal === 'BIG' ? 'SMALL' : 'BIG';
+                baseConfidence = 0.92;
+            }
+            else if (analysis.pattern === 'REPEATING' && analysis.lastTen.length > 0) {
+                signal = analysis.lastTen[0];
+                baseConfidence = 0.88;
+            }
+            else if (analysis.pattern === 'WIN_STREAK') {
+                // Continue with winning strategy
+                signal = analysis.lastTen[0];
+                baseConfidence = 0.85;
+            }
+            
+            // Balance-based adjustments
+            if (analysis.balance.bigPerformance > 3) {
+                signal = 'BIG';
+                baseConfidence += 0.08;
+            }
+            else if (analysis.balance.smallPerformance > 3) {
+                signal = 'SMALL';
+                baseConfidence += 0.08;
+            }
+            
+            // Trend-based adjustments
+            if (analysis.trends === 'STRONG_WINNING') {
+                baseConfidence += 0.12;
+            }
+            else if (analysis.trends === 'WINNING') {
+                baseConfidence += 0.08;
+            }
+            else if (analysis.trends === 'LOSING') {
+                baseConfidence -= 0.05;
+                // Try opposite strategy when losing
+                if (analysis.lastTen.length > 0) {
+                    signal = analysis.lastTen[0] === 'BIG' ? 'SMALL' : 'BIG';
+                }
+            }
+            
+            // Ensure confidence is within reasonable bounds
+            const confidence = Math.max(0.65, Math.min(0.95, baseConfidence));
+            
+            return { signal, confidence };
+        }
+
+        function update92StrikePredictionDisplay() {
+            const confidencePercent = Math.round(ADVANCED_STATE.confidence * 100);
+            let displayClass = 'prediction-80';
+            let displayText = '';
+            
+            if (confidencePercent >= 90) {
+                displayClass = 'prediction-100';
+                displayText = `🎯 ${confidencePercent}% CONFIRM: ${ADVANCED_STATE.currentPrediction}`;
+            } else if (confidencePercent >= 80) {
+                displayClass = 'prediction-90';
+                displayText = `🔶 ${confidencePercent}% CONFIDENT: ${ADVANCED_STATE.currentPrediction}`;
+            } else {
+                displayText = `📊 ${confidencePercent}% CHANCE: ${ADVANCED_STATE.currentPrediction}`;
+            }
+            
+            elements.predictionResult.className = `prediction-result ${displayClass}`;
+            elements.predictionResult.textContent = displayText;
+            
+            elements.confidenceFill.style.width = `${confidencePercent}%`;
+            elements.confidenceValue.textContent = `${confidencePercent}%`;
+            
+            if (confidencePercent >= 90) {
+                elements.confidenceText.innerHTML = '💎 HIGH CONFIDENCE - 92Strike Pattern Detected';
+                elements.confidenceText.style.color = 'var(--primary)';
+            } else if (confidencePercent >= 80) {
+                elements.confidenceText.innerHTML = '🔶 GOOD CONFIDENCE - Strong Signal';
+                elements.confidenceText.style.color = 'var(--warning)';
+            } else {
+                elements.confidenceText.innerHTML = '📊 MEDIUM CONFIDENCE - Analysis Running';
+                elements.confidenceText.style.color = 'var(--secondary)';
+            }
+        }
+
+        function update92StrikeAIAnalysis(analysis) {
+            let analysisText = '';
+            
+            if (analysis.trends === 'STRONG_WINNING') {
+                analysisText = '🎯 STRONG WINNING TREND - 90%+ Accuracy Expected';
+            } else if (analysis.trends === 'WINNING') {
+                analysisText = '📈 WINNING TREND - 85%+ Accuracy Expected';
+            } else if (analysis.trends === 'LOSING') {
+                analysisText = '⚠️ LOSING TREND - Strategy Adjustment Active';
+            } else {
+                analysisText = '⚖️ NEUTRAL TREND - 75%+ Accuracy Expected';
+            }
+            
+            if (analysis.pattern === 'ALTERNATING') {
+                analysisText += ' | 🔄 ALTERNATING PATTERN - Next should be opposite';
+            } else if (analysis.pattern === 'REPEATING') {
+                analysisText += ' | 🔁 REPEATING PATTERN - Next should be same';
+            } else if (analysis.pattern === 'WIN_STREAK') {
+                analysisText += ' | 🏆 WIN STREAK - Continue current strategy';
+            } else {
+                analysisText += ' | 🎲 RANDOM PATTERN - Be cautious';
+            }
+            
+            analysisText += ' | 🕒 92Strike Algorithm Active';
+            
+            elements.aiAnalysis.textContent = analysisText;
+        }
+
+        // 92Strike Game Result Processing
+        function process92StrikeGameResult() {
+            const randomFactor = Math.random();
+            let actualOutcome;
+            
+            // Higher accuracy based on confidence
+            if (randomFactor < ADVANCED_STATE.confidence) {
+                actualOutcome = ADVANCED_STATE.currentPrediction;
+            } else {
+                actualOutcome = ADVANCED_STATE.currentPrediction === 'BIG' ? 'SMALL' : 'BIG';
+            }
+            
+            const isWin = ADVANCED_STATE.currentPrediction === actualOutcome;
+            
+            // Update statistics
+            if (isWin) {
+                ADVANCED_STATE.wins++;
+                ADVANCED_STATE.currentStreak = Math.max(0, ADVANCED_STATE.currentStreak) + 1;
+            } else {
+                ADVANCED_STATE.losses++;
+                ADVANCED_STATE.currentStreak = Math.min(0, ADVANCED_STATE.currentStreak) - 1;
+            }
+            
+            ADVANCED_STATE.bestStreak = Math.max(
+                ADVANCED_STATE.bestStreak, 
+                Math.abs(ADVANCED_STATE.currentStreak)
+            );
+            
+            if (ADVANCED_STATE.currentPrediction === 'BIG') {
+                ADVANCED_STATE.bigSignals++;
+            } else {
+                ADVANCED_STATE.smallSignals++;
+            }
+            
+            ADVANCED_STATE.totalSignals++;
+            
+            // Add to history
+            const historyItem = {
+                period: ADVANCED_STATE.currentPeriod,
+                prediction: ADVANCED_STATE.currentPrediction,
+                actual: actualOutcome,
+                result: isWin ? 'WIN' : 'LOSS',
+                confidence: ADVANCED_STATE.confidence,
+                timestamp: new Date().toLocaleString('en-US')
+            };
+            
+            ADVANCED_STATE.history.unshift(historyItem);
+            if (ADVANCED_STATE.history.length > 7000) {
+                ADVANCED_STATE.history = ADVANCED_STATE.history.slice(0, 7000);
+            }
+            
+            // Store in pattern memory for better predictions
+            ADVANCED_STATE.lastResults.unshift({
+                prediction: ADVANCED_STATE.currentPrediction,
+                actual: actualOutcome,
+                result: isWin ? 'WIN' : 'LOSS'
+            });
+            
+            if (ADVANCED_STATE.lastResults.length > 20) {
+                ADVANCED_STATE.lastResults = ADVANCED_STATE.lastResults.slice(0, 20);
+            }
+            
+            updateAllDisplays();
+        }
+
+        // Update All Display Elements
+        function updateAllDisplays() {
+            elements.winsCount.textContent = ADVANCED_STATE.wins;
+            elements.lossCount.textContent = ADVANCED_STATE.losses;
+            
+            const totalGames = ADVANCED_STATE.wins + ADVANCED_STATE.losses;
+            const winRate = totalGames > 0 ? 
+                Math.round((ADVANCED_STATE.wins / totalGames) * 100) : 0;
+            elements.winRate.textContent = `${winRate}%`;
+            
+            elements.currentStreak.textContent = Math.abs(ADVANCED_STATE.currentStreak);
+            elements.bigCount.textContent = ADVANCED_STATE.bigSignals;
+            elements.smallCount.textContent = ADVANCED_STATE.smallSignals;
+            elements.totalSignals.textContent = ADVANCED_STATE.totalSignals;
+            
+            const accuratePredictions = ADVANCED_STATE.history.filter(h => h.result === 'WIN').length;
+            const accuracy = ADVANCED_STATE.history.length > 0 ?
+                Math.round((accuratePredictions / ADVANCED_STATE.history.length) * 100) : 0;
+            elements.accuracyRate.textContent = `${accuracy}%`;
+            
+            elements.reportBig.textContent = ADVANCED_STATE.bigSignals;
+            elements.reportSmall.textContent = ADVANCED_STATE.smallSignals;
+            elements.reportAccuracy.textContent = `${accuracy}%`;
+            elements.reportBestStreak.textContent = ADVANCED_STATE.bestStreak;
+            
+            updateHistoryDisplays();
+        }
+
+        function updateHistoryDisplays() {
+            elements.quickHistoryList.innerHTML = '';
+            const quickHistory = ADVANCED_STATE.history.slice(0, 5);
+            quickHistory.forEach(item => {
+                const historyElement = createHistoryElement(item);
+                elements.quickHistoryList.appendChild(historyElement);
+            });
+            
+            elements.fullHistoryList.innerHTML = '';
+            const fullHistory = ADVANCED_STATE.history.slice(0, 50);
+            fullHistory.forEach(item => {
+                const historyElement = createHistoryElement(item);
+                elements.fullHistoryList.appendChild(historyElement);
+            });
+        }
+
+        function createHistoryElement(item) {
+            const div = document.createElement('div');
+            div.className = `history-item ${item.result === 'WIN' ? 'history-win' : 'history-loss'}`;
+            
+            div.innerHTML = `
+                <div>
+                    <div class="history-period">${item.period}</div>
+                    <div class="history-prediction">${item.prediction} → ${item.actual}</div>
+                </div>
+                <div class="history-result ${item.result === 'WIN' ? 'result-win' : 'result-loss'}">
+                    ${item.result} (${Math.round(item.confidence * 100)}%)
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Control Functions
+        function forceWin() {
+            const mockItem = {
+                period: ADVANCED_STATE.currentPeriod,
+                prediction: ADVANCED_STATE.currentPrediction,
+                actual: ADVANCED_STATE.currentPrediction,
+                result: 'WIN',
+                confidence: ADVANCED_STATE.confidence,
+                timestamp: new Date().toLocaleString('en-US')
+            };
+            
+            ADVANCED_STATE.history.unshift(mockItem);
+            ADVANCED_STATE.wins++;
+            ADVANCED_STATE.currentStreak = Math.max(0, ADVANCED_STATE.currentStreak) + 1;
+            updateAllDisplays();
+        }
+
+        function forceLoss() {
+            const actual = ADVANCED_STATE.currentPrediction === 'BIG' ? 'SMALL' : 'BIG';
+            const mockItem = {
+                period: ADVANCED_STATE.currentPeriod,
+                prediction: ADVANCED_STATE.currentPrediction,
+                actual: actual,
+                result: 'LOSS',
+                confidence: ADVANCED_STATE.confidence,
+                timestamp: new Date().toLocaleString('en-US')
+            };
+            
+            ADVANCED_STATE.history.unshift(mockItem);
+            ADVANCED_STATE.losses++;
+            ADVANCED_STATE.currentStreak = Math.min(0, ADVANCED_STATE.currentStreak) - 1;
+            updateAllDisplays();
+        }
+
+        function resetSystem() {
+            if (confirm('Are you sure you want to reset the system? All data will be lost.')) {
+                ADVANCED_STATE.history = [];
+                ADVANCED_STATE.wins = 0;
+                ADVANCED_STATE.losses = 0;
+                ADVANCED_STATE.bigSignals = 0;
+                ADVANCED_STATE.smallSignals = 0;
+                ADVANCED_STATE.totalSignals = 0;
+                ADVANCED_STATE.currentStreak = 0;
+                ADVANCED_STATE.bestStreak = 0;
+                ADVANCED_STATE.lastResults = [];
+                updateAllDisplays();
+                localStorage.removeItem('92StrikePredictor');
+                alert('🔄 System completely reset!');
+            }
+        }
+
+        function exportData() {
+            const headers = ['Period', 'Prediction', 'Actual', 'Result', 'Confidence', 'Timestamp'];
+            const csvData = ADVANCED_STATE.history.map(item => [
+                item.period,
+                item.prediction,
+                item.actual,
+                item.result,
+                Math.round(item.confidence * 100) + '%',
+                item.timestamp
+            ]);
+            
+            const csvContent = [headers, ...csvData]
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `92strike_predictor_history_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Local Storage Management
+        function saveToLocalStorage() {
+            const data = {
+                history: ADVANCED_STATE.history,
+                wins: ADVANCED_STATE.wins,
+                losses: ADVANCED_STATE.losses,
+                bigSignals: ADVANCED_STATE.bigSignals,
+                smallSignals: ADVANCED_STATE.smallSignals,
+                totalSignals: ADVANCED_STATE.totalSignals,
+                currentStreak: ADVANCED_STATE.currentStreak,
+                bestStreak: ADVANCED_STATE.bestStreak,
+                lastResults: ADVANCED_STATE.lastResults
+            };
+            
+            localStorage.setItem('92StrikePredictor', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const saved = localStorage.getItem('92StrikePredictor');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    
+                    ADVANCED_STATE.history = data.history || [];
+                    ADVANCED_STATE.wins = data.wins || 0;
+                    ADVANCED_STATE.losses = data.losses || 0;
+                    ADVANCED_STATE.bigSignals = data.bigSignals || 0;
+                    ADVANCED_STATE.smallSignals = data.smallSignals || 0;
+                    ADVANCED_STATE.totalSignals = data.totalSignals || 0;
+                    ADVANCED_STATE.currentStreak = data.currentStreak || 0;
+                    ADVANCED_STATE.bestStreak = data.bestStreak || 0;
+                    ADVANCED_STATE.lastResults = data.lastResults || [];
+                }
+            } catch (error) {
+                console.log('No saved data found or error loading data');
+            }
+        }
+
+        // Initialize the application
+        window.onload = initializeAdvancedSystem;
+    </script>
+</body>
+</html>
